@@ -1,0 +1,35 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# --- Virtual environment ---
+.venv/
+venv/
+env/
+
+# --- Environment variables / secrets ---
+.env
+!.env.example
+
+# --- Streamlit ---
+.streamlit/secrets.toml
+
+# --- Local data / runtime state ---
+data/memory_bank.json
+
+# --- IDE / OS cruft ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+
+# --- Build / packaging ---
+build/
+dist/
+*.egg-info/

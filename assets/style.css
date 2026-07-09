@@ -1,0 +1,702 @@
+/* ============================================================
+   STUDY BUDDY AI — Stylesheet
+   Sections:
+     1. TYPOGRAPHY & GLOBAL RESET
+     2. LAYOUT — header, columns, containers
+     3. COMPONENTS — agent cards, routing ribbon, action cards
+     4. STATUS PILLS & BADGES
+     5. CHAT / RESPONSE PANEL
+     6. QUIZ COMPONENTS
+     7. ANIMATIONS & MICRO-INTERACTIONS
+     8. RESPONSIVE (< 768px)
+     9. ACCESSIBILITY — focus states
+   ============================================================ */
+
+
+/* ─── 1. TYPOGRAPHY & GLOBAL RESET ─────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+    --ink:        #0F1419;
+    --slate:      #1A2028;
+    --slate-2:    #232B36;
+    --border:     #2A3441;
+    --parchment:  #E8E3D8;
+    --muted:      #8A94A2;
+    --dim:        #5A6470;
+    --amber:      #D4A574;
+    --amber-dim:  #8F6F4E;
+    --sage:       #7BA098;
+    --sage-dim:   #4F6862;
+    --rust:       #C97B5F;
+    --rust-dim:   #82503D;
+    
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body:    'Inter', -apple-system, sans-serif;
+    --font-mono:    'JetBrains Mono', 'Menlo', monospace;
+}
+
+html, body, [class*="css"] {
+    font-family: var(--font-body);
+    color: var(--parchment);
+}
+
+/* Hide Streamlit chrome */
+#MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; }
+.stDeployButton { display: none !important; }
+
+/* Reduce default Streamlit padding */
+.block-container {
+    padding-top: 1.5rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 1400px !important;
+}
+
+
+/* ─── 2. LAYOUT ────────────────────────────────────────────── */
+
+/* Slim brand bar */
+.sb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+}
+
+.sb-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+}
+
+.sb-brand-mark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--parchment);
+    letter-spacing: -0.02em;
+}
+
+.sb-brand-mark span {
+    color: var(--amber);
+}
+
+.sb-brand-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* Section titles — small caps, muted, technical feel */
+.sb-section-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sb-section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+
+/* ─── 3. COMPONENTS ────────────────────────────────────────── */
+
+/* ── Agent Roster Card ── */
+.sb-agent {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 0.9rem;
+    margin-bottom: 0.6rem;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.sb-agent::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--agent-color, var(--muted));
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.sb-agent:hover {
+    background: var(--slate-2);
+    border-color: var(--agent-color, var(--muted));
+}
+
+.sb-agent:hover::before { opacity: 1; }
+
+.sb-agent-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+}
+
+.sb-agent-name {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--parchment);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.sb-agent-icon {
+    font-size: 1rem;
+}
+
+.sb-agent-role {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+}
+
+.sb-agent-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--dim);
+}
+
+.sb-agent-meta .provider {
+    color: var(--agent-color, var(--muted));
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+}
+
+/* Active agent — pulsing */
+.sb-agent.is-active {
+    background: linear-gradient(180deg, var(--slate-2), var(--slate));
+    border-color: var(--amber);
+}
+
+.sb-agent.is-active::before {
+    background: var(--amber);
+    opacity: 1;
+    animation: pulse-bar 1.6s ease-in-out infinite;
+}
+
+.sb-agent.is-active .sb-agent-name { color: var(--amber); }
+
+
+/* ── Quick Action Cards ── */
+.sb-action-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.sb-action {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 96px;
+}
+
+.sb-action:hover {
+    background: var(--slate-2);
+    border-color: var(--action-color, var(--amber));
+    transform: translateY(-1px);
+}
+
+.sb-action-icon {
+    font-size: 1.3rem;
+    color: var(--action-color, var(--amber));
+    margin-bottom: 0.2rem;
+}
+
+.sb-action-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--parchment);
+}
+
+.sb-action-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+
+/* ── ★ SIGNATURE: ROUTING RIBBON ── */
+.sb-routing {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin: 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    overflow-x: auto;
+}
+
+.sb-routing-node {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: max-content;
+}
+
+.sb-routing-node .label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+}
+
+.sb-routing-node .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--parchment);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sb-routing-node .meta {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+}
+
+.sb-routing-node.terminal .name {
+    color: var(--amber);
+}
+
+.sb-routing-arrow {
+    color: var(--dim);
+    font-size: 1.2rem;
+    line-height: 1;
+    animation: flow 2s ease-in-out infinite;
+}
+
+
+/* ─── 4. STATUS PILLS & BADGES ─────────────────────────────── */
+
+.sb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    border: 1px solid transparent;
+}
+
+.sb-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.sb-pill.ok {
+    background: rgba(123, 160, 152, 0.12);
+    color: var(--sage);
+    border-color: rgba(123, 160, 152, 0.3);
+}
+.sb-pill.ok .dot { background: var(--sage); }
+
+.sb-pill.err {
+    background: rgba(201, 123, 95, 0.12);
+    color: var(--rust);
+    border-color: rgba(201, 123, 95, 0.3);
+}
+.sb-pill.err .dot { background: var(--rust); }
+
+.sb-pill.info {
+    background: rgba(212, 165, 116, 0.1);
+    color: var(--amber);
+    border-color: rgba(212, 165, 116, 0.25);
+}
+
+/* Provider row in sidebar */
+.sb-provider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.7rem;
+    background: var(--slate);
+    border-radius: 6px;
+    margin-bottom: 0.35rem;
+    border: 1px solid var(--border);
+}
+
+.sb-provider-row .name {
+    font-size: 0.82rem;
+    color: var(--parchment);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.sb-provider-row .name .icon {
+    font-size: 0.9rem;
+}
+
+
+/* ─── 5. CHAT / RESPONSE PANEL ─────────────────────────────── */
+
+.sb-response {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--agent-color, var(--amber));
+    border-radius: 10px;
+    padding: 1.5rem 1.75rem;
+    margin-top: 1rem;
+}
+
+.sb-response h2,
+.sb-response h3,
+.sb-response h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--parchment);
+    letter-spacing: -0.01em;
+}
+
+.sb-response h2 { font-size: 1.4rem; margin-top: 0; }
+.sb-response h3 { font-size: 1.15rem; margin-top: 1.25rem; }
+.sb-response h4 { font-size: 1rem; margin-top: 1rem; color: var(--amber); }
+
+.sb-response code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--ink);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    color: var(--amber);
+}
+
+
+/* ── Empty state ── */
+.sb-empty {
+    background: linear-gradient(180deg, var(--slate), transparent);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 3rem 2rem;
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.sb-empty-mark {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.sb-empty-text {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+.sb-empty-hint {
+    margin-top: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+
+/* ── Loading / thinking state ── */
+.sb-thinking {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.sb-thinking-dots {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+.sb-thinking-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.sb-thinking-dots span:nth-child(2) { animation-delay: 0.16s; }
+.sb-thinking-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+.sb-thinking-text {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+
+/* ─── 6. QUIZ COMPONENTS ───────────────────────────────────── */
+
+.sb-quiz-card {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 0.8rem 0;
+}
+
+.sb-quiz-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.sb-quiz-q {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--parchment);
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+}
+
+.sb-quiz-result {
+    padding: 0.85rem 1.1rem;
+    border-radius: 8px;
+    margin: 0.5rem 0;
+    border-left: 3px solid;
+}
+
+.sb-quiz-result.correct {
+    background: rgba(123, 160, 152, 0.08);
+    border-color: var(--sage);
+}
+
+.sb-quiz-result.wrong {
+    background: rgba(201, 123, 95, 0.08);
+    border-color: var(--rust);
+}
+
+.sb-quiz-result-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.sb-quiz-result.correct .sb-quiz-result-label { color: var(--sage); }
+.sb-quiz-result.wrong .sb-quiz-result-label { color: var(--rust); }
+
+
+/* ─── 7. ANIMATIONS ────────────────────────────────────────── */
+
+@keyframes pulse-bar {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.4; }
+}
+
+@keyframes flow {
+    0%, 100% { transform: translateX(0); opacity: 0.6; }
+    50%      { transform: translateX(3px); opacity: 1; }
+}
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+    40%           { transform: translateY(-6px); opacity: 1; }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.sb-fade-in { animation: fade-in 0.4s ease-out; }
+
+
+/* ─── 8. RESPONSIVE (< 768px) ──────────────────────────────── */
+
+@media (max-width: 768px) {
+    .sb-action-grid { grid-template-columns: repeat(2, 1fr); }
+    
+    .sb-routing {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .sb-brand-mark { font-size: 1.2rem; }
+    .sb-response { padding: 1.1rem 1.2rem; }
+    .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+}
+
+
+/* ─── 9. ACCESSIBILITY ─────────────────────────────────────── */
+
+*:focus-visible {
+    outline: 2px solid var(--amber) !important;
+    outline-offset: 2px !important;
+    border-radius: 4px;
+}
+
+/* Streamlit widget overrides — accessible focus */
+.stTextArea textarea:focus,
+.stTextInput input:focus,
+.stSelectbox > div:focus-within {
+    border-color: var(--amber) !important;
+    box-shadow: 0 0 0 1px var(--amber) !important;
+}
+
+/* Buttons — subtle by default, refined on hover */
+.stButton > button {
+    background: var(--slate) !important;
+    color: var(--parchment) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    font-family: var(--font-body) !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
+}
+
+.stButton > button:hover {
+    background: var(--slate-2) !important;
+    border-color: var(--amber) !important;
+    color: var(--amber) !important;
+}
+
+.stButton > button[kind="primary"] {
+    background: var(--amber) !important;
+    color: var(--ink) !important;
+    border-color: var(--amber) !important;
+    font-weight: 600 !important;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background: #E8B888 !important;
+    border-color: #E8B888 !important;
+}
+
+/* Inputs */
+.stTextArea textarea,
+.stTextInput input {
+    background: var(--slate) !important;
+    color: var(--parchment) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    font-family: var(--font-body) !important;
+}
+
+.stTextArea textarea::placeholder,
+.stTextInput input::placeholder {
+    color: var(--dim) !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.stTabs [data-baseweb="tab"] {
+    background: transparent !important;
+    color: var(--muted) !important;
+    font-weight: 500 !important;
+    border-radius: 6px 6px 0 0 !important;
+    padding: 0.5rem 1rem !important;
+}
+
+.stTabs [aria-selected="true"] {
+    color: var(--amber) !important;
+    border-bottom: 2px solid var(--amber) !important;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: var(--ink) !important;
+    border-right: 1px solid var(--border) !important;
+}
+
+section[data-testid="stSidebar"] .stMarkdown {
+    color: var(--parchment);
+}
+
+/* Expander */
+.streamlit-expanderHeader {
+    background: var(--slate) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 6px !important;
+    color: var(--parchment) !important;
+    font-weight: 500 !important;
+}
+
+/* Progress bar */
+.stProgress > div > div > div {
+    background: var(--amber) !important;
+}
+
+/* Data frame */
+[data-testid="stDataFrame"] {
+    background: var(--slate) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+}
+
+/* Metric widget cleanup */
+[data-testid="stMetricValue"] {
+    font-family: var(--font-display) !important;
+    color: var(--amber) !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stMetricLabel"] {
+    font-family: var(--font-mono) !important;
+    font-size: 0.7rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    color: var(--muted) !important;
+}
