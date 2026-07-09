@@ -6,4 +6,5 @@ langchain-groq==0.2.3
 langchain-cerebras==0.5.0
 langchain-mistralai==0.2.4
 langchain-cohere==0.4.2
+cohere<6
 pandas==2.2.3
