@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 📚 Study Buddy AI
 
 A multi-agent AI education system built with **LangChain**, **LangGraph**, **Streamlit**, and **5 different LLM providers**.
@@ -107,3 +108,6 @@ Automatic per-provider rate limiting via `RateLimiter` in `core/llm_factory.py`.
 - "Recommend resources to learn machine learning"
 
 Built with ❤️ using LangChain + LangGraph.
+=======
+# Learnerspace-capstone-Project
+>>>>>>> 99f4b7e9e8853b7f9402f9f31dc49bc790d3b700
