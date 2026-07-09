@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # 📚 Study Buddy AI
 
 A multi-agent AI education system built with **LangChain**, **LangGraph**, **Streamlit**, and **5 different LLM providers**.
@@ -7,11 +6,11 @@ A multi-agent AI education system built with **LangChain**, **LangGraph**, **Str
 
 | Agent | Provider | Model | Rate Limit | Purpose |
 |-------|----------|-------|------------|---------|
-| 🧠 Coordinator | **Gemini** | gemini-2.0-flash | 15 RPM | Routing |
+| 🧠 Coordinator | **Gemini** | gemini-2.5-flash | 15 RPM | Routing |
 | 👨‍🏫 Explainer | **Groq** | llama-3.3-70b-versatile | 30 RPM | Teaching |
-| 🔍 Knowledge Assessor | **Cerebras** | llama-3.3-70b | 30 RPM | Diagnosis |
-| 🔎 Resource Finder | **Mistral** | mistral-small-latest | 60 RPM | Resources |
-| 📝 Quiz Generator | **Cohere** | command-r-plus | 20 RPM | Quizzes |
+| 🔍 Knowledge Assessor | **Cerebras** | zai-glm-4.7 | 30 RPM | Diagnosis |
+| 🔎 Resource Finder | **Mistral** | mistral-medium-latest | 60 RPM | Resources |
+| 📝 Quiz Generator | **Cohere** | command-a-03-2025 | 20 RPM | Quizzes |
 
 ## 🌟 Features
 
@@ -108,6 +107,3 @@ Automatic per-provider rate limiting via `RateLimiter` in `core/llm_factory.py`.
 - "Recommend resources to learn machine learning"
 
 Built with ❤️ using LangChain + LangGraph.
-=======
-# Learnerspace-capstone-Project
->>>>>>> 99f4b7e9e8853b7f9402f9f31dc49bc790d3b700
