@@ -1,0 +1,41 @@
+# NEW FILE – the original repo had none, so `COPY . .` shipped .env (API keys!),
+# .git history, virtualenvs and local memory_bank.json into the image.
+
+# secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# VCS / CI
+.git
+.gitignore
+.gitattributes
+.github
+
+# python artefacts
+__pycache__
+**/__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.venv
+venv
+env
+
+# local runtime data (mounted as a disk on Render instead)
+data/
+
+# editor / OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.log
+
+# platform files not needed inside the image
+railway.json
+render.yaml
+README.md

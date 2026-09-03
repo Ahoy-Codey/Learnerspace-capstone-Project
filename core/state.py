@@ -1,9 +1,19 @@
-"""LangGraph state definitions."""
+"""LangGraph state definitions.
 
-from typing import TypedDict, List, Dict, Any, Optional, Literal
+FIX vs. original:
+  * Used `typing.TypedDict`. On Python < 3.12 (the Docker image is 3.11)
+    pydantic refuses to build schemas from `typing.TypedDict`
+    ("Please use typing_extensions.TypedDict"), which breaks
+    `graph.get_graph()` / schema introspection and LangGraph tooling.
+    `typing_extensions` is already an installed transitive dependency.
+"""
+
+from typing import Any, Dict, List, Literal, Optional
+
+from typing_extensions import TypedDict
 
 
-class QuizQuestion(TypedDict):
+class QuizQuestion(TypedDict, total=False):
     question: str
     options: List[str]
     correct_answer: str
@@ -11,7 +21,7 @@ class QuizQuestion(TypedDict):
     difficulty: str
 
 
-class StudyBuddyState(TypedDict):
+class StudyBuddyState(TypedDict, total=False):
     user_query: str
     student_id: str
     subject: Optional[str]

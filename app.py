@@ -1,6 +1,12 @@
 """
 Study Buddy AI — Main application.
 Multi-agent orchestration for learning.
+
+FIXES vs. original:
+  * MemoryBank is created with settings.MEMORY_BANK_PATH (env-driven) so it
+    lands on the Render disk mount instead of a hard-coded relative path.
+  * Missing provider API keys are surfaced in the sidebar at startup instead
+    of surfacing as a stack trace on the first query.
 """
 
 import os
@@ -47,6 +53,7 @@ from ui import (
     analytics_page,
 )
 from core.memory_bank import MemoryBank
+from config.settings import get_settings
 from utils.helpers import generate_student_id
 
 # ── 4. Stylesheet ───────────────────────────────────────────────
@@ -55,7 +62,7 @@ st.markdown(load_css(), unsafe_allow_html=True)
 # ── 5. Cached resources ─────────────────────────────────────────
 @st.cache_resource
 def get_memory_bank() -> MemoryBank:
-    return MemoryBank()
+    return MemoryBank(get_settings().MEMORY_BANK_PATH)
 
 memory_bank = get_memory_bank()
 
@@ -128,6 +135,15 @@ def render_sidebar():
                 if s["student_id"][-6:] in selected:
                     st.session_state.student_id = s["student_id"]
                     break
+
+        # Deployment diagnostics (missing keys / storage)
+        missing = get_settings().missing_keys()
+        if missing:
+            st.warning(
+                "Missing API keys: " + ", ".join(f"`{k}`" for k in missing)
+                + ". Add them in Render → Environment.",
+                icon="🔑",
+            )
 
         # Footer
         st.markdown("---")

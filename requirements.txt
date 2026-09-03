@@ -1,10 +1,30 @@
+# FIXES vs. original:
+#   * Dropped `langchain==0.3.14` – nothing in the code imports `langchain.*`
+#     (only langchain_core + langgraph + provider packages). It is still pulled
+#     in transitively by langchain-cohere, but we no longer pin an old version
+#     that forced langchain-core back to 0.3.63.
+#   * langchain-google-genai 2.1.2 -> 2.1.12: adds `thinking_budget`, which is
+#     REQUIRED for gemini-2.5-flash. Without it, thinking tokens consume
+#     max_output_tokens and the Coordinator's JSON routing call returns an
+#     empty body (silently falling back to keyword routing on every request).
+#   * Pinned langchain-core to the 0.3.x line explicitly so a future
+#     `pip install` cannot drift onto langchain-core 1.x, which is
+#     incompatible with langgraph 0.2.x and the 0.2.x provider packages.
+#   * CRITICAL: `langchain-cohere==0.4.2` + `cohere<6` resolves to cohere
+#     5.21.x, which removed `cohere.types.ChatResponse`. Result: ImportError
+#     at startup -> agents/ -> core.llm_factory -> langchain_cohere, i.e. the
+#     ENTIRE app crashed on boot on Render. langchain-cohere 0.4.6 imports the
+#     symbol from the new location and works with cohere 5.18–5.21.
+#   * Verified: `pip install` on python:3.11 (Debian) + import & instantiate
+#     all five chat models.
+
 streamlit==1.41.1
-langchain==0.3.14
 langgraph==0.2.60
-langchain-google-genai==2.1.2
+langchain-core>=0.3.76,<0.4
+langchain-google-genai==2.1.12
 langchain-groq==0.2.3
 langchain-cerebras==0.5.0
 langchain-mistralai==0.2.4
-langchain-cohere==0.4.2
-cohere<6
+langchain-cohere==0.4.6
+cohere>=5.18,<6
 pandas==2.2.3

@@ -1,9 +1,33 @@
+# Render Blueprint for Study Buddy AI (Streamlit + LangGraph, Docker runtime)
+#
+# FIXES vs. original:
+#   * `plan` was omitted -> Blueprints default to the PAID "starter" plan.
+#     Set explicitly. `free` is the default here; see the "persistence" note.
+#   * `disk` was declared without a paid plan -> Blueprint sync FAILS on free
+#     ("disks are not available on free instances"). Disk is now opt-in.
+#   * `PORT: 8501` was forced -> Render injects PORT itself (10000). The new
+#     Dockerfile CMD reads ${PORT}, so we do not override it any more.
+#   * Added MEMORY_BANK_PATH so the storage location is explicit and matches
+#     the disk mountPath when you enable it.
+#   * Added PYTHONUNBUFFERED so logs show up live in the Render dashboard.
+#
+# PERSISTENCE: the free plan has an ephemeral filesystem AND spins down after
+# 15 min idle -> data/memory_bank.json is wiped on every restart/deploy.
+# For real persistence: set `plan: starter` (paid) and uncomment the `disk`
+# block. Nothing else needs to change.
+
 services:
   - type: web
     name: study-buddy-ai
     runtime: docker
+    plan: free # change to `starter` if you enable the disk below
+    region: oregon # pick the region closest to you (oregon|ohio|virginia|frankfurt|singapore)
     dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
     envVars:
+      # --- LLM provider keys: set these in the Render dashboard (never commit them) ---
       - key: GOOGLE_API_KEY
         sync: false
       - key: GROQ_API_KEY
@@ -14,11 +38,17 @@ services:
         sync: false
       - key: COHERE_API_KEY
         sync: false
-      - key: PORT
-        value: 8501
-    disk:
-      name: data
-      mountPath: /app/data
-      sizeGB: 1
-    healthCheckPath: /_stcore/health
-    autoDeploy: true
+      # --- runtime settings ---
+      - key: MEMORY_BANK_PATH
+        value: /app/data/memory_bank.json
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: "true"
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: "false"
+    # --- OPTIONAL persistent storage (requires plan: starter or higher) ---
+    # disk:
+    #   name: study-buddy-data
+    #   mountPath: /app/data
+    #   sizeGB: 1
