@@ -1,22 +1,15 @@
-# ── LLM provider API keys (all have free tiers) ─────────────────────────────
-# On Render: add these under Environment → Environment Variables. NEVER commit .env
-GOOGLE_API_KEY=your_gemini_key_here
-GROQ_API_KEY=your_groq_key_here
-CEREBRAS_API_KEY=your_cerebras_key_here
-MISTRAL_API_KEY=your_mistral_key_here
-COHERE_API_KEY=your_cohere_key_here
+[server]
+headless = true
+address = "0.0.0.0"
+enableCORS = false
+enableXsrfProtection = false
+fileWatcherType = "none"
 
-# ── Storage ─────────────────────────────────────────────────────────────────
-# Where student profiles / quiz history are persisted.
-# Render + disk: /app/data/memory_bank.json   Local: data/memory_bank.json
-MEMORY_BANK_PATH=data/memory_bank.json
+[browser]
+gatherUsageStats = false
 
-# ── Optional model overrides (handy when a preview model is retired) ────────
-# COORDINATOR_MODEL=gemini-2.5-flash
-# EXPLAINER_MODEL=llama-3.3-70b-versatile
-# ASSESSOR_MODEL=zai-glm-4.7          # preview on Cerebras; fallback: gpt-oss-120b
-# RESOURCE_FINDER_MODEL=mistral-medium-latest
-# QUIZ_GENERATOR_MODEL=command-a-03-2025
-
-# ── Optional: seconds an LLM call may take before we give up ───────────────
-# LLM_TIMEOUT_SECONDS=60
+[theme]
+primaryColor = "#6C63FF"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#1E1E2E"
+textColor = "#FAFAFA"
